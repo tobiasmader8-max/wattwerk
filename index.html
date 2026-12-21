@@ -2,721 +2,214 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Wattwerk Intervalltrainer</title>
-<meta name="claude:search" content="Web-App für wattgesteuertes Indoor-Radtraining: Smarttrainer oder Wahoo KICKR BIKE per Bluetooth verbinden, Intervalle mit eigenen Wattwerten bauen und im ERG-Modus fahren. Farbiges Workout-Profil nach Leistungszonen, animiertes Live-Cockpit mit Leistungsring, Countdown und Trainingsverlauf. Ähnlich wie Zwift-Workouts, TrainerRoad oder ein ERG-Intervall-Builder.">
+<meta name="claude:search" content="Web-App für wattgesteuertes Indoor-Radtraining: Smarttrainer oder Wahoo KICKR BIKE per Bluetooth verbinden und eigene Trainings mit Blöcken, Rampen, Wiederholungen und freien Abschnitten in Watt oder Prozent der FTP bauen. Cockpit mit großem Intervall-Graph, Leistungslinie und roter Pulslinie, Verlauf und anpassbaren Einstellungen. Ähnlich wie Zwift-Workouts, TrainerRoad oder ein ERG-Intervall-Builder.">
+<meta name="theme-color" content="#0b2a37">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-/* Feinschliff nach unslop von Damir Sokolovsky (@heydamir), CC BY 4.0 */
-:root{color-scheme:light dark;
---bg:light-dark(#fafafa,#0c1015);--panel:light-dark(#ffffff,#131920);--raised:light-dark(#f1f2f4,#1b222a);
---line:light-dark(rgba(17,20,24,.1),rgba(236,240,244,.09));--ink:light-dark(#14181c,#ecf0f4);--sec:light-dark(#4b535c,#a7b0b8);--mute:light-dark(#5f6871,#8a939b);
---band:#0b2a37;--bandSurf:#113645;--bandRaised:#18485b;--bandInk:#eaf4f8;--bandMute:#9fbfcd;
---acc:#e8431b;--accHover:#d23a15;--accInk:#ffffff;--ok:light-dark(#16a34a,#4cc38a);
---z1:#8fa3b0;--z2:#2f80ed;--z3:#1fae5f;--z4:#f2c230;--z5:#f2884a;--z6:#e8453c;--z7:#c2388f;
---zone:var(--z2);--r:16px;--ease:cubic-bezier(.22,1,.36,1);
---cond:"Barlow Condensed",Barlow,system-ui,sans-serif}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:var(--cond);font-weight:600;line-height:1.05;margin:0}
-h2{font-size:28px}h3{font-size:20px;font-weight:500}
-button,input,select{font:inherit;color:inherit}
-button{cursor:pointer;border:1px solid transparent;border-radius:10px;min-height:44px;padding:0 16px;background:var(--raised);font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background-color .15s var(--ease),border-color .15s var(--ease),color .15s var(--ease),transform .12s var(--ease)}
-button:hover{background:light-dark(#e7e9ec,#232b34)}
-button:active{transform:scale(.97)}
-button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-button.p{background:var(--acc);color:var(--accInk)}
-button.p:hover{background:var(--accHover)}
-button.g{background:transparent;border-color:var(--line)}
-button.g:hover{background:var(--raised)}
-button:disabled{opacity:.45;cursor:not-allowed;transform:none}
-button svg{flex:none}
-input{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);width:100%;transition:border-color .15s var(--ease)}
-input:hover{border-color:light-dark(rgba(17,20,24,.2),rgba(236,240,244,.18))}
-label{font-size:13px;color:var(--mute);display:grid;gap:4px}
-kbd{font:500 13px/1 Barlow,sans-serif;color:var(--sec);background:var(--panel);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:4px 8px;margin:0 2px}
-.wrap{max-width:1240px;margin:0 auto}
-.band{padding-block:clamp(24px,3vw,40px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
-
-/* Kopfband */
-header{background:var(--band);color:var(--bandInk);position:relative}
-header .band{padding-bottom:0}
-.top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;justify-content:space-between}
-.brand{display:flex;gap:16px;align-items:center}
-.brand svg{flex:none}
-.brand h1{font-size:clamp(32px,4.4vw,48px)}
-.brand p{margin:4px 0 0;color:var(--bandMute);font-size:15px}
-.devs{display:flex;flex-wrap:wrap;gap:8px}
-.dev{display:flex;align-items:center;gap:12px;background:var(--bandSurf);border:1px solid rgba(234,244,248,.08);border-radius:12px;padding:4px 4px 4px 12px;min-height:56px}
-.dev b{display:block;font-size:15px;font-weight:500}.dev small{display:block;color:var(--bandMute);font-size:13px;line-height:1.3}
-.dot{width:8px;height:8px;border-radius:50%;background:#5d7886;flex:none}
-.dev.on .dot{background:#4cc38a;animation:ping 2s var(--ease) infinite}
-.dev.busy .dot{background:var(--z4);animation:blink 1s ease-in-out infinite}
-.dev button{background:var(--bandRaised);color:var(--bandInk);border-radius:8px;min-height:44px}
-.dev button:hover{background:#215a71}
-.dev.on button{background:transparent;border-color:rgba(234,244,248,.16)}
-@keyframes ping{0%{box-shadow:0 0 0 0 rgba(76,195,138,.5)}70%,100%{box-shadow:0 0 0 8px rgba(76,195,138,0)}}
-@keyframes blink{50%{opacity:.35}}
-nav{display:flex;gap:4px;margin-top:24px;overflow-x:auto}
-nav a{flex:none;color:var(--bandMute);text-decoration:none;font-weight:500;padding:12px 20px;border-radius:12px 12px 0 0;font-size:16px;transition:background-color .15s var(--ease),color .15s var(--ease)}
-nav a:hover{color:var(--bandInk)}
-nav a.on{background:var(--bg);color:var(--ink)}
-.road{position:absolute;inset:auto 0 0 0;height:4px;background:transparent;transition:background-color .5s var(--ease)}
-body.riding .road{background:var(--zone)}
-@media(max-width:600px){
- .devs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
- .dev{display:grid;grid-template-columns:8px minmax(0,1fr);gap:4px 8px;padding:8px;min-height:0}
- .dev small{display:none}
- .dev button{grid-column:1/-1;padding:0 8px}
- .brand svg{width:44px;height:44px}
-}
-
-.view{display:none;animation:rise .4s var(--ease)}
-.view.on{display:block}
-@keyframes rise{from{opacity:0;transform:translateY(8px)}}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px}
-.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-.sp{flex:1 1 240px}
-.mute{color:var(--mute)}
-small.mute{font-size:13px}
-
-/* Profil */
-.prof{width:100%;display:block;overflow:visible}
-.prof .blk{transition:opacity .15s var(--ease);cursor:pointer}
-.prof .blk:hover{opacity:.82}
-.prof .sel{stroke:var(--ink);stroke-width:2}
-.prof text{font:13px Barlow,sans-serif;fill:var(--mute);font-variant-numeric:tabular-nums}
-.prof .ftp{stroke:var(--ink);stroke-dasharray:4 4;opacity:.45}
-.prof .ftpl{fill:var(--sec);font-weight:500}
-.prof .grid{stroke:var(--line)}
-.prof .trace{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round}
-.prof .cur{stroke:var(--acc);stroke-width:2}
-.prof .done{fill:var(--panel);opacity:.5}
-.grow .blk{transform-box:fill-box;transform-origin:50% 100%;animation:grow .5s var(--ease) both}
-@keyframes grow{from{transform:scaleY(0)}}
-
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:1px;margin-top:20px;border-radius:8px;overflow:hidden;background:var(--line);border:1px solid var(--line)}
-.stats div{background:var(--panel);padding:12px 16px}
-.stats b{display:block;font:600 32px/1.05 var(--cond);font-variant-numeric:tabular-nums}
-.stats span{font-size:13px;color:var(--mute)}
-
-.build{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;margin-top:24px}
-@media(max-width:900px){.build{grid-template-columns:minmax(0,1fr)}}
-.segs{display:grid;gap:8px;margin-top:12px}
-.seg{display:grid;grid-template-columns:8px minmax(88px,1.4fr) 88px 88px 88px auto auto;gap:12px;align-items:end;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 12px 12px 0;overflow:hidden;transition:border-color .15s var(--ease)}
-.seg.sel{border-color:var(--ink)}
-.seg .sw{align-self:stretch;margin-block:-12px}
-.seg .pct{font-size:13px;color:var(--mute);white-space:nowrap;padding-bottom:12px;font-variant-numeric:tabular-nums}
-.seg .acts{display:flex;gap:4px}
-.seg .acts button{width:40px;min-height:40px;padding:0;background:transparent;color:var(--mute);border-radius:8px}
-.seg .acts button:hover{background:var(--raised);color:var(--ink)}
-.seg.new{animation:rise .3s var(--ease)}
-@media(max-width:640px){.seg{grid-template-columns:8px repeat(3,minmax(0,1fr))}
-.seg .nmw{grid-column:2/-1}.seg .pct{grid-column:2/3;padding:0 0 12px}.seg .acts{grid-column:3/-1;justify-content:flex-end}}
-.empty{padding:32px;text-align:center;color:var(--mute);background:var(--panel);border:1px dashed var(--line);border-radius:12px}
-
-.side{display:grid;gap:16px;align-content:start}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chips button{min-height:40px;font-size:15px;background:var(--bg);border-color:var(--line)}
-.chips button:hover{border-color:var(--ink);background:var(--bg)}
-.f2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.lib{display:grid;gap:4px}
-.lib div{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:10px;padding:4px 4px 4px 12px}
-.lib span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lib button{min-height:40px;padding:0 12px;background:transparent;border-radius:6px}
-.lib button[data-d]{width:40px;padding:0;color:var(--mute)}
-
-/* Cockpit */
-.cock{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;align-items:stretch}
-@media(max-width:860px){.cock{grid-template-columns:minmax(0,1fr)}}
-.gauge{position:relative;display:grid;place-items:center;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px}
-.gauge svg{width:min(100%,420px)}
-.gauge .trk{stroke:var(--raised)}
-.gauge .val{transition:stroke .5s var(--ease)}
-.gc{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none}
-.gc .big{font:600 clamp(64px,11vw,112px)/.9 var(--cond);font-variant-numeric:tabular-nums}
-.gc .u{font-size:14px;color:var(--mute)}
-.gc .tg{margin-top:12px;font:500 22px var(--cond);font-variant-numeric:tabular-nums}
-.gc .tg b{font-weight:600}
-.gc .dv{font-size:14px;color:var(--mute);min-height:20px;font-variant-numeric:tabular-nums}
-.ergtag{position:absolute;top:16px;left:16px;display:flex;align-items:center;gap:8px;color:var(--sec);font-size:13px;font-weight:500}
-.ergtag i{width:8px;height:8px;border-radius:2px;background:var(--zone);transition:background-color .5s var(--ease)}
-.ergtag.off i{background:var(--mute)}
-.right{display:grid;gap:12px;grid-template-rows:auto 1fr auto}
-.segnow{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px 24px 20px 32px;position:relative;overflow:hidden}
-.segnow::before{content:"";position:absolute;inset:0 auto 0 0;width:8px;background:var(--zone);transition:background-color .5s var(--ease)}
-.segnow .nm{font-size:15px;color:var(--sec)}
-.segnow .cd{font:600 clamp(56px,8vw,84px)/1 var(--cond);font-variant-numeric:tabular-nums;margin-top:4px}
-.segnow .bar{height:8px;background:var(--raised);border-radius:4px;margin-top:12px;overflow:hidden}
-.segnow .bar i{display:block;height:100%;width:100%;background:var(--zone);border-radius:4px;transform-origin:0 50%;transform:scaleX(0);transition:transform .25s linear,background-color .5s var(--ease)}
-.segnow .nx{margin-top:12px;font-size:15px;color:var(--sec)}
-.mets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.mets div{background:var(--panel);padding:12px 16px}
-.mets b{display:block;font:600 36px/1 var(--cond);font-variant-numeric:tabular-nums}
-.mets span{font-size:13px;color:var(--mute)}
-.mets .hr b{transform-origin:0 70%}
-.mets .hr b.beat{animation:beat .5s var(--ease)}
-@keyframes beat{30%{transform:scale(1.06)}}
-@media(max-width:480px){.mets{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.ctl{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px}
-.ctl .p{font-size:18px;min-height:52px}
-.ctl>button{min-height:52px}
-.ctl .ints{grid-column:span 2}
-.ints{display:flex;align-items:center;justify-content:space-between;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px}
-.ints b{flex:1;text-align:center;font:600 22px var(--cond);font-variant-numeric:tabular-nums}
-.ints small{font-size:13px;color:var(--mute);padding-left:8px}
-.ints button{width:44px;padding:0;background:var(--raised);border-radius:8px}
-.free{display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
-.free input[type=range]{flex:1;min-width:160px;accent-color:var(--acc);border:0;padding:0;background:none}
-.free b{font:600 28px var(--cond);min-width:80px;font-variant-numeric:tabular-nums}
-.keys{margin-top:12px;font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:8px 20px}
-.hint{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:12px;padding:12px 16px;margin-bottom:24px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-
-.ov{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:40}
-.ov div{background:var(--band);color:var(--bandInk);border-top:8px solid var(--zone);border-radius:16px;padding:20px 40px 24px;text-align:center;box-shadow:0 16px 48px rgba(0,0,0,.28);opacity:0}
-.ov.show div{animation:pop 1.8s var(--ease) forwards}
-.ov b{display:block;font:600 clamp(56px,10vw,96px)/1 var(--cond);font-variant-numeric:tabular-nums}
-.ov span{font-size:18px;color:var(--bandMute)}
-@keyframes pop{0%{opacity:0;transform:translateY(12px)}15%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
-.cnt{position:fixed;inset:0;display:none;place-items:center;z-index:45;background:rgba(6,14,19,.6)}
-.cnt.show{display:grid}
-.cnt b{font:600 min(40vw,260px)/1 var(--cond);color:#fff;animation:cnt .5s var(--ease)}
-@keyframes cnt{from{opacity:0;transform:scale(1.08)}}
-
-/* Verlauf */
-.hist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;margin-top:20px}
-.hc{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 16px 16px 24px;position:relative;overflow:hidden}
-.hc::before{content:"";position:absolute;inset:0 auto 0 0;width:8px;background:var(--hz)}
-.hc h3{font-size:22px}
-.hc .row button{width:40px;min-height:40px;padding:0;color:var(--mute);border-radius:8px}
-.hc .k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
-.hc .k b{display:block;font:600 22px var(--cond);font-variant-numeric:tabular-nums}
-.hc .k span{font-size:13px;color:var(--mute)}
-.hc>svg{width:100%;height:72px;display:block;margin-top:12px}
-
-dialog{border:0;border-radius:20px;padding:0;background:var(--panel);color:var(--ink);width:min(560px,calc(100% - 32px));box-shadow:0 24px 64px rgba(0,0,0,.3);overflow:hidden}
-dialog::backdrop{background:rgba(6,14,19,.6)}
-dialog .hd{background:var(--band);color:var(--bandInk);padding:24px}
-dialog .hd h2{font-size:36px}
-dialog .hd div{color:var(--bandMute);margin-top:4px}
-dialog .bd{padding:20px 24px 24px}
-.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,120px);background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;z-index:60;transition:transform .3s var(--ease);max-width:calc(100% - 32px)}
-.toast.show{transform:translate(-50%,0)}
-footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
-footer p{margin:0 0 8px;max-width:80ch}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
 </head>
 <body>
 <header>
  <div class="band"><div class="wrap">
   <div class="top">
-   <div class="brand">
-    <svg width="58" height="58" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#e8431b"/><path d="M14 40l8-16 7 11 6-14 7 19 8-10" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <div><h1>Wattwerk</h1><p>Wattgesteuerte Intervalle für Smarttrainer und KICKR BIKE PRO</p></div>
-   </div>
+   <a class="brand" href="#training">
+    <svg width="48" height="48" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#e8431b"/><path d="M14 40l8-16 7 11 6-14 7 19 8-10" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div><h1>Wattwerk</h1><p>Dein Intervalltraining in Watt</p></div>
+   </a>
    <div class="devs">
     <div class="dev" id="devT"><span class="dot"></span><div><b>Trainer</b><small id="devTs">Nicht verbunden</small></div><button id="btnT">Verbinden</button></div>
     <div class="dev" id="devH"><span class="dot"></span><div><b>Pulsgurt</b><small id="devHs">Optional</small></div><button id="btnH">Verbinden</button></div>
     <div class="dev" id="devD"><span class="dot"></span><div><b>Demo</b><small>Ohne Hardware testen</small></div><button id="btnD">Starten</button></div>
    </div>
   </div>
-  <nav aria-label="Bereiche">
-   <a href="#bauen" data-v="bauen">Workout bauen</a>
-   <a href="#fahren" data-v="fahren">Fahren</a>
-   <a href="#verlauf" data-v="verlauf">Verlauf</a>
+  <nav class="tabs" aria-label="Bereiche">
+   <a href="#training" data-v="training"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>Training</a>
+   <a href="#fahren" data-v="fahren"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="15" cy="5" r="1"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/></svg>Fahren</a>
+   <a href="#verlauf" data-v="verlauf"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>Verlauf</a>
+   <a href="#einstellungen" data-v="einstellungen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg>Einstellungen</a>
   </nav>
  </div></div>
  <div class="road"></div>
 </header>
 
-<main>
-<!-- BUILDER -->
-<section class="view band" id="v-bauen"><div class="wrap">
- <div class="row">
-  <div class="sp"><h2 id="bTitle">Sweet Spot 3 × 10</h2><small class="mute">Klicke einen Block im Profil an, um ihn zu bearbeiten. Farben zeigen die Leistungszone relativ zu deiner FTP.</small></div>
-  <button class="g" id="undo" title="Rückgängig (Strg+Z)">Rückgängig</button>
-  <button class="p" id="goRide">Dieses Workout fahren</button>
- </div>
- <div class="card" style="margin-top:16px">
-  <svg class="prof" id="bProf" height="260" role="img" aria-label="Workout-Profil"></svg>
-  <div class="stats" id="bStats"></div>
- </div>
- <div class="build">
-  <div>
-   <div class="row"><h3 class="sp">Intervalle</h3>
-    <button class="g" id="addB">+ Block</button><button class="g" id="addR">+ Rampe</button><button class="g" id="clr">Leeren</button></div>
-   <div class="segs" id="segs"></div>
+<main id="main">
+<!-- TRAINING: Bibliothek -->
+<section class="view band" id="v-training"><div class="wrap">
+ <div class="welcome hide" id="welcome">
+  <div><h2>Willkommen bei Wattwerk</h2><p>Bau dir Intervalle in Watt oder Prozent deiner FTP und lass den Trainer die Last halten. Drei Schritte, dann geht’s los.</p></div>
+  <div class="steps">
+   <div><b>1 · Deine FTP</b><span>Danach richten sich Zonen und Prozentwerte</span><input id="wFtp" type="number" min="50" max="600" step="5" inputmode="numeric" aria-label="FTP in Watt"></div>
+   <div><b>2 · Trainer koppeln</b><span>KICKR BIKE PRO oder jeder FTMS-Trainer</span><button id="wConn">Trainer verbinden</button><button id="wDemo">Erst die Demo testen</button></div>
+   <div><b>3 · Training wählen</b><span>Nimm eins unten, eine Vorlage oder bau dein eigenes</span></div>
   </div>
-  <aside class="side">
-   <div class="card">
-    <div class="f2">
-     <label>Workout-Name<input id="wName" value="Sweet Spot 3 × 10"></label>
-     <label>Deine FTP (W)<input id="ftp" type="number" min="50" max="600" step="5" value="250" inputmode="numeric"></label>
-    </div>
-    <div class="row" style="margin-top:10px"><button id="save" class="g sp">In Bibliothek speichern</button><button id="copyJ" class="g">JSON kopieren</button></div>
-   </div>
-   <div class="card">
-    <h3>Intervall-Serie hinzufügen</h3>
-    <div class="f2" style="margin-top:10px">
-     <label>Wiederholungen<input id="sN" type="number" min="1" max="50" value="5" inputmode="numeric"></label>
-     <label>Name<input id="sName" value="Intervall"></label>
-     <label>Belastung Dauer<input id="sOnD" value="3:00"></label>
-     <label>Belastung Watt<input id="sOnW" type="number" value="290" inputmode="numeric"></label>
-     <label>Pause Dauer<input id="sOffD" value="2:00"></label>
-     <label>Pause Watt<input id="sOffW" type="number" value="130" inputmode="numeric"></label>
-    </div>
-    <button class="p" id="addS" style="width:100%;margin-top:12px">Serie einfügen</button>
-   </div>
-   <div class="card">
-    <h3>Vorlagen</h3>
-    <small class="mute">Wattwerte werden aus deiner FTP berechnet und sind danach frei änderbar.</small>
-    <div class="chips" id="presets" style="margin-top:10px"></div>
-   </div>
-   <div class="card">
-    <h3>Meine Workouts</h3>
-    <div class="lib" id="lib" style="margin-top:10px"></div>
-   </div>
-  </aside>
+  <button class="q x" id="wDone">Ausblenden</button>
  </div>
+ <div class="row"><h2 class="sp">Meine Trainings</h2></div>
+ <div class="lib" id="lib"></div>
+ <div style="margin-top:32px"><h3>Vorlagen</h3><p class="help">Ein Tipp legt eine Kopie an, die du frei anpassen kannst. Die Werte stehen in % deiner FTP.</p><div class="chips" id="presets" style="margin-top:12px"></div></div>
 </div></section>
 
-<!-- RIDE -->
+<!-- TRAINING: Editor -->
+<section class="view band" id="v-bearbeiten"><div class="wrap">
+ <div class="edhead">
+  <button class="q" id="eBack"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg> Alle Trainings</button>
+  <input class="nm" id="eName" aria-label="Name des Trainings">
+  <div class="seg2" id="eUnit" role="group" aria-label="Einheit"><button data-u="w">Watt</button><button data-u="pct">% FTP</button></div>
+  <button class="q ic" id="eUndo" title="Rückgängig (Strg+Z)" aria-label="Rückgängig"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+  <button class="q ic" id="eRedo" title="Wiederholen (Strg+Y)" aria-label="Wiederholen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+  <button class="p" id="eRide"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg> Fahren</button>
+ </div>
+ <p class="help" id="eUnitHelp"></p>
+ <div class="card" style="margin-top:16px">
+  <div class="chartwrap"><svg class="prof edit" id="eProf" style="height:260px" role="img" aria-label="Profil des Trainings"></svg><div class="tip hide" id="eTip"></div></div>
+  <p class="help">Ziehen: Block verschieben · rechte Kante: Dauer · Oberkante: Watt. Gruppen wandern als Ganzes.</p>
+  <div class="stats" id="eStats" style="margin-top:16px"></div>
+ </div>
+ <div class="tools">
+  <button class="g" data-add="steady"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg> Block</button>
+  <button class="g" data-add="ramp"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg> Rampe</button>
+  <button class="g" data-add="free"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg> Frei</button>
+  <button class="g" data-add="repeat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg> Wiederholung</button>
+  <span class="help" style="margin:0">Frei = ohne ERG, mit fester Widerstandsstufe, z. B. für Sprints</span>
+ </div>
+ <div class="items" id="items"></div>
+</div></section>
+
+<!-- FAHREN -->
 <section class="view band" id="v-fahren"><div class="wrap">
- <div class="hint" id="rHint"><span class="sp">Noch kein Trainer verbunden. Verbinde deinen Trainer oben oder starte den Demo-Modus, um das Cockpit auszuprobieren.</span><button class="p" id="hintT">Trainer verbinden</button><button class="g" id="hintD">Demo</button></div>
- <div class="row" style="margin-bottom:14px"><h2 class="sp" id="rTitle">Sweet Spot 3 × 10</h2><span class="mute" id="rTot">0:00 / 0:00</span></div>
- <div class="cock">
-  <div class="gauge">
-   <span class="ergtag" id="ergTag"><i></i><span id="ergTxt">ERG aktiv</span></span>
-   <svg viewBox="0 0 300 300" aria-hidden="true">
-    <path class="trk" d="M 65.1 234.9 A 120 120 0 1 1 234.9 234.9" fill="none" stroke-width="22" stroke-linecap="round" pathLength="100"/>
-    <path class="val" id="gVal" d="M 65.1 234.9 A 120 120 0 1 1 234.9 234.9" fill="none" stroke="var(--zone)" stroke-width="22" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/>
-    <g id="gTick"><line x1="150" y1="14" x2="150" y2="44" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/></g>
-   </svg>
-   <div class="gc"><div class="u">Leistung</div><div class="big" id="pw">–</div><div class="u">Watt</div><div class="tg">Ziel <b id="tgt">–</b> W</div><div class="dv" id="dev">&nbsp;</div></div>
-  </div>
-  <div class="right">
-   <div class="segnow" id="segNow">
-    <div class="nm" id="sNm">Bereit</div>
-    <div class="cd" id="sCd">0:00</div>
-    <div class="bar"><i id="sBar"></i></div>
-    <div class="nx" id="sNx">&nbsp;</div>
-   </div>
-   <div class="mets">
-    <div><b id="mCad">–</b><span>Kadenz U/min</span></div>
-    <div class="hr"><b id="mHr">–</b><span>Puls bpm</span></div>
-    <div><b id="mSpd">–</b><span>km/h</span></div>
-    <div><b id="mAvg">–</b><span>Ø Watt</span></div>
-    <div><b id="mKj">0</b><span>Arbeit kJ</span></div>
-    <div><b id="mEl">0:00</b><span>Fahrzeit</span></div>
-   </div>
-   <div class="ctl">
-    <button class="p" id="play">Start</button>
-    <button id="skip" disabled>Überspringen</button>
-    <button id="stop" disabled>Beenden</button>
-    <div class="ints" title="Intensität aller Intervalle"><small>Intensität</small><button id="iDn" aria-label="Intensität senken"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><b id="iVal">100 %</b><button id="iUp" aria-label="Intensität erhöhen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></button></div>
-    <button class="g" id="ergBtn">ERG an</button>
-   </div>
-  </div>
+ <div class="rhead">
+  <select id="rSel" aria-label="Training wählen"></select>
+  <span class="sec" id="rMeta"></span><span style="flex:1"></span>
+  <button class="q" id="rEdit"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg> Bearbeiten</button>
  </div>
- <div class="card" style="margin-top:20px">
-  <svg class="prof" id="rProf" height="170" role="img" aria-label="Workout-Fortschritt"></svg>
+ <div class="ready" id="ready">
+  <span class="chk" id="rkT"><i></i><span>Trainer nicht verbunden</span></span>
+  <span class="chk" id="rkH"><i></i><span>Kein Puls</span></span>
+  <button class="g" id="rkConn">Trainer verbinden</button><button class="q" id="rkDemo">Demo</button>
+  <span style="flex:1"></span>
+  <button class="p" id="rStart" style="min-width:180px;font-size:18px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg> Training starten</button>
  </div>
- <div class="free" style="margin-top:16px" id="freeBox">
-  <span><b id="frV">150 W</b></span>
-  <input type="range" id="frR" min="50" max="600" step="5" value="150" aria-label="Freie Fahrt Watt">
-  <button class="g" id="frGo">Freie Fahrt: Watt setzen</button>
+ <div class="big3">
+  <div><span>Leistung</span><b id="pw">–</b><div class="dv" id="pwDev">&nbsp;</div></div>
+  <div><span><i class="zq"></i><span id="tgtL">Ziel</span></span><b id="tgt">–</b><div class="dv">&nbsp;</div></div>
+  <div><span id="restL">Intervall-Rest</span><b id="rest">0:00</b><div class="dv">&nbsp;</div><div class="bar"><i id="restBar"></i></div></div>
+ </div>
+ <div class="now" id="now"></div>
+ <div class="gcard">
+  <div class="gbar">
+   <span class="lg"><i class="z"></i>Ziel</span><span class="lg"><i></i>Leistung</span><span class="lg" id="hrLeg"><i class="h"></i>Puls</span>
+   <span style="flex:1"></span>
+   <div class="seg2" id="gWin" role="group" aria-label="Ausschnitt"><button data-w="all">Ganzes Training</button><button data-w="win">10 min</button></div>
+  </div>
+  <svg class="prof" id="rProf" role="img" aria-label="Intervall-Graph mit Leistung und Puls"></svg>
+ </div>
+ <div class="mstrip" id="mstrip"></div>
+ <div class="ctl">
+  <button class="p" id="play">Start</button>
+  <button id="skip" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" x2="19" y1="5" y2="19"/></svg> Überspringen</button>
+  <button id="stop" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="5" y="5" rx="2"/></svg> Beenden</button>
+  <div class="ints" title="Intensität aller Intervalle"><small>Intensität</small><button id="iDn" aria-label="Intensität senken"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><b id="iVal">100 %</b><button id="iUp" aria-label="Intensität erhöhen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></button></div>
+  <button class="g" id="ergBtn">ERG an</button>
+  <button class="q ic" id="focusBtn" title="Fokus-Ansicht" aria-label="Fokus-Ansicht" style="min-height:52px;width:52px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
+ </div>
+ <div class="frbox" id="free">
+  <b id="frV">150 W</b>
+  <input type="range" id="frR" min="50" max="600" step="5" value="150" aria-label="Watt für freie Fahrt">
+  <button class="g" id="frGo">Freie Fahrt starten</button>
  </div>
  <div class="keys"><span><kbd>Leertaste</kbd> Start und Pause</span><span><kbd>↑</kbd><kbd>↓</kbd> Intensität ±5 %</span><span><kbd>→</kbd> Intervall überspringen</span></div>
 </div></section>
 
-<!-- HISTORY -->
+<!-- VERLAUF -->
 <section class="view band" id="v-verlauf"><div class="wrap">
- <div class="row"><h2 class="sp">Deine Einheiten</h2><span class="mute" id="hSum"></span></div>
+ <h2>Verlauf</h2>
+ <div class="totals" id="totals"></div>
  <div class="hist" id="hist"></div>
+</div></section>
+
+<!-- EINSTELLUNGEN -->
+<section class="view band" id="v-einstellungen"><div class="wrap">
+ <h2>Einstellungen</h2>
+ <p class="sec" style="margin-top:8px">Alles wird sofort in diesem Browser gespeichert.</p>
+ <div class="set">
+  <div class="card">
+   <h3>Profil</h3>
+   <div class="f2">
+    <label>FTP (Watt)<input id="sFtp" type="number" min="50" max="600" step="5" inputmode="numeric"></label>
+    <label>Gewicht (kg)<input id="sWeight" type="number" min="30" max="200" inputmode="numeric"></label>
+    <label>Max. Puls<input id="sHrMax" type="number" min="120" max="230" inputmode="numeric"></label>
+    <label>Ruhepuls<input id="sHrRest" type="number" min="30" max="100" inputmode="numeric"></label>
+   </div>
+   <p class="help" id="sWkg" style="margin:0"></p>
+   <p class="help" style="margin:0">Max- und Ruhepuls bestimmen die Skala der roten Pulslinie im Graph.</p>
+  </div>
+  <div class="card">
+   <div class="row"><h3 style="flex:1">Zonen</h3><button class="q" id="zReset">Zurücksetzen</button></div>
+   <div class="zrows" id="zrows"></div>
+  </div>
+  <div class="card">
+   <h3>Cockpit</h3>
+   <p class="help" style="margin:0">Welche Werte unter dem Graph stehen, und in welcher Reihenfolge.</p>
+   <div class="mlist" id="mlist"></div>
+   <label>Graph zeigt beim Fahren
+    <select id="sGw"><option value="all">das ganze Training</option><option value="win">einen 10-Minuten-Ausschnitt</option></select></label>
+  </div>
+  <div class="card">
+   <h3>Töne und Ansagen</h3>
+   <label class="ck"><input type="checkbox" id="sSnd"> Töne an</label>
+   <label>Lautstärke<input type="range" id="sVol" min="0" max="100"></label>
+   <label class="ck"><input type="checkbox" id="sCd"> 3-2-1 vor jedem Wechsel</label>
+   <label class="ck"><input type="checkbox" id="sSpeak"> Intervalle ansagen</label>
+   <p class="help hide" id="sSpeakHelp" style="margin:0">Dieser Browser kann keine Sprachansage.</p>
+   <button class="g" id="sTest">Testen</button>
+  </div>
+  <div class="card">
+   <h3>Darstellung</h3>
+   <div class="seg2" id="sTheme" role="group" aria-label="Erscheinungsbild"><button data-t="auto">Automatisch</button><button data-t="light">Hell</button><button data-t="dark">Dunkel</button></div>
+   <span class="sec small">Akzentfarbe</span>
+   <div class="accs" id="sAcc"></div>
+  </div>
+  <div class="card">
+   <h3>Daten</h3>
+   <p class="help" style="margin:0">Trainings, Verlauf und Einstellungen liegen nur in diesem Browser. Sichere sie, bevor du Gerät oder Browser wechselst.</p>
+   <div class="row"><button class="g" id="sExport">Sicherung herunterladen</button><button class="q" id="sCopy">Kopieren</button></div>
+   <label>Sicherung laden<input type="file" id="sImport" accept=".json,application/json" style="padding:8px"></label>
+   <button class="q" id="sReset" style="color:var(--bad)">Alle Daten löschen</button>
+  </div>
+ </div>
 </div></section>
 </main>
 
 <footer class="band"><div class="wrap">
- <p>Verbindung per Web Bluetooth: Chrome oder Edge auf Windows, macOS, Linux, ChromeOS und Android. Auf iPhone und iPad funktioniert es in der App Bluefy. Die Seite muss über https oder direkt als Datei geöffnet werden.</p>
- <p>Unterstützt Trainer mit dem Bluetooth-Standard FTMS (z. B. Wahoo KICKR, KICKR CORE, KICKR BIKE / BIKE PRO, Tacx, Elite, Saris) sowie das ältere Wahoo-Steuerprotokoll. Pulsgurte mit Standard-Herzfrequenz-Profil.</p>
+ <p>Verbindung per Web Bluetooth: Chrome oder Edge auf Windows, macOS, Linux, ChromeOS und Android. Auf iPhone und iPad funktioniert es in der App Bluefy.</p>
+ <p>Unterstützt Trainer mit Bluetooth FTMS (z. B. Wahoo KICKR, KICKR CORE, KICKR BIKE / BIKE PRO, Tacx, Elite, Saris) sowie das ältere Wahoo-Steuerprotokoll und Pulsgurte mit Standard-Herzfrequenz-Profil.</p>
 </div></footer>
 
-<div class="ov" id="ov"><div><span id="ovN"></span><b id="ovW"></b></div></div>
+<div class="ov" id="ov"><div><span id="ovN"></span><b id="ovW"></b><em id="ovE"></em></div></div>
 <div class="cnt" id="cnt"><b id="cntN">3</b></div>
 <div class="toast" id="toast" role="status"></div>
 
 <dialog id="dlg">
- <div class="hd"><h2>Einheit abgeschlossen</h2><div id="dName"></div></div>
+ <div class="hd"><div style="flex:1"><h2 id="dTitle">Einheit</h2><p id="dSub"></p></div><button class="ic" id="dX" aria-label="Schließen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
  <div class="bd">
-  <div class="stats" id="dStats" style="margin-top:0"></div>
-  <svg class="prof" id="dProf" height="120" style="margin-top:14px"></svg>
-  <div class="row" style="margin-top:16px"><button class="g" id="dTcx">TCX exportieren</button><span style="flex:1"></span><button class="p" id="dOk">Schließen</button></div>
+  <div class="stats" id="dStats"></div>
+  <div class="gbar" style="margin:0"><span class="lg"><i class="z"></i>Ziel</span><span class="lg"><i></i>Leistung</span><span class="lg"><i class="h"></i>Puls</span></div>
+  <svg class="prof" id="dProf" role="img" aria-label="Verlauf von Leistung und Puls"></svg>
+  <div class="row"><button class="g" id="dTcx">TCX exportieren</button><button class="q" id="dDel" style="color:var(--bad)">Löschen</button><span style="flex:1"></span><button class="p" id="dOk">Schließen</button></div>
  </div>
 </dialog>
 
-<script>
-{
-/* ---------- helpers ---------- */
-const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const dec=(n,d)=>Number(n).toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
-const IC=Object.fromEntries(Object.entries({up:'<path d="m18 15-6-6-6 6"/>',dn:'<path d="m6 9 6 6 6-6"/>',cp:'<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>'}).map(([k,d])=>[k,`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`]));
-const fmt=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h}:${String(m).padStart(2,'0')}:${String(x).padStart(2,'0')}`:`${m}:${String(x).padStart(2,'0')}`};
-const parseDur=v=>{v=String(v).trim().toLowerCase();if(!v)return 0;if(v.includes(':')){const p=v.split(':').map(Number);return p.length===3?p[0]*3600+p[1]*60+p[2]:p[0]*60+(p[1]||0)}if(v.endsWith('s'))return parseFloat(v)||0;return Math.round((parseFloat(v.replace(',','.'))||0)*60)};
-const r5=w=>Math.round(w/5)*5;
-const store={get(k,d){try{const v=localStorage.getItem('ww.'+k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem('ww.'+k,JSON.stringify(v))}catch{}}};
-let uid=1;const nid=()=>'s'+(uid++)+Math.random().toString(36).slice(2,6);
-const toastEl=$('toast');let tT;
-const toast=m=>{toastEl.textContent=m;toastEl.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>toastEl.classList.remove('show'),3200)};
-
-/* ---------- zones ---------- */
-const ZC=['--z1','--z2','--z3','--z4','--z5','--z6','--z7'];
-const ZN=['Erholung','Grundlage','Tempo','Schwelle','VO2max','Anaerob','Neuromuskulär'];
-const zoneIdx=(w,ftp)=>{const p=w/ftp;return p<.56?0:p<.76?1:p<.91?2:p<1.06?3:p<1.21?4:p<1.5?5:6};
-const zc=(w,ftp)=>`var(${ZC[zoneIdx(w,ftp)]})`;
-
-/* ---------- state ---------- */
-const S={name:'Sweet Spot 3 × 10',ftp:250,segs:[],sel:null};
-const undoStack=[];
-const snap=()=>JSON.stringify({name:S.name,segs:S.segs});
-const pushUndo=(s=snap())=>{undoStack.push(s);if(undoStack.length>60)undoStack.shift()};
-const seg=(name,dur,w0,w1=w0)=>({id:nid(),name,dur,w0:Math.round(w0),w1:Math.round(w1)});
-
-/* ---------- presets ---------- */
-const PRESETS=[
- ['Sweet Spot 3 × 10',f=>[seg('Einfahren',600,r5(f*.5),r5(f*.75)),...rep(3,'Sweet Spot',600,r5(f*.9),'Erholung',300,r5(f*.55),true),seg('Ausfahren',480,r5(f*.6),r5(f*.4))]],
- ['VO2max 5 × 3',f=>[seg('Einfahren',720,r5(f*.5),r5(f*.8)),seg('Öffner',60,r5(f*1.05)),seg('Locker',180,r5(f*.55)),...rep(5,'VO2max',180,r5(f*1.15),'Erholung',180,r5(f*.5),true),seg('Ausfahren',480,r5(f*.6),r5(f*.4))]],
- ['Über-Unter 4 × 6',f=>{const a=[seg('Einfahren',600,r5(f*.5),r5(f*.75))];for(let i=0;i<4;i++){for(let j=0;j<3;j++){a.push(seg('Unter',90,r5(f*.95)),seg('Über',30,r5(f*1.1)))}if(i<3)a.push(seg('Erholung',240,r5(f*.5)))}a.push(seg('Ausfahren',480,r5(f*.55),r5(f*.4)));return a}],
- ['Tabata 2 × 8',f=>[seg('Einfahren',600,r5(f*.5),r5(f*.75)),...rep(8,'Vollgas',20,r5(f*1.7),'Pause',10,r5(f*.4),true),seg('Erholung',300,r5(f*.5)),...rep(8,'Vollgas',20,r5(f*1.7),'Pause',10,r5(f*.4),true),seg('Ausfahren',480,r5(f*.55),r5(f*.4))]],
- ['Pyramide',f=>{const a=[seg('Einfahren',600,r5(f*.5),r5(f*.75))];[[60,1.0],[120,1.05],[180,1.1],[240,1.15],[180,1.1],[120,1.05],[60,1.0]].forEach(([d,p],i,arr)=>{a.push(seg('Stufe '+(i+1),d,r5(f*p)));if(i<arr.length-1)a.push(seg('Erholung',d/2,r5(f*.5)))});a.push(seg('Ausfahren',480,r5(f*.55),r5(f*.4)));return a}],
- ['Grundlage 60′',f=>[seg('Einfahren',300,r5(f*.45),r5(f*.65)),seg('Grundlage',3000,r5(f*.68)),seg('Ausfahren',300,r5(f*.6),r5(f*.4))]],
- ['Rampentest',f=>{const a=[seg('Einfahren',300,r5(f*.4))];let w=r5(f*.4);for(let i=0;i<30;i++){w+=20;a.push(seg('Stufe '+(i+1),60,w))}return a}]
-];
-function rep(n,on,onD,onW,off,offD,offW,skipLast){const a=[];for(let i=0;i<n;i++){a.push(seg(`${on} ${i+1}/${n}`,onD,onW));if(!(skipLast&&i===n-1))a.push(seg(off,offD,offW))}return a}
-
-/* ---------- calculations ---------- */
-const total=segs=>segs.reduce((a,s)=>a+s.dur,0);
-function targetAt(segs,t){let acc=0;for(let i=0;i<segs.length;i++){const s=segs[i];if(t<acc+s.dur){const f=(t-acc)/s.dur;return{i,w:s.w0+(s.w1-s.w0)*f,left:acc+s.dur-t,start:acc}}acc+=s.dur}return null}
-function np(arr){if(arr.length<30)return arr.length?arr.reduce((a,b)=>a+b,0)/arr.length:0;let sum=0,q=[],acc=0,n=0;for(const p of arr){q.push(p);sum+=p;if(q.length>30)sum-=q.shift();if(q.length===30){acc+=(sum/30)**4;n++}}return (acc/n)**.25}
-function workoutStats(segs,ftp){const arr=[];segs.forEach(s=>{for(let k=0;k<s.dur;k++)arr.push(s.w0+(s.w1-s.w0)*(k/s.dur))});const d=arr.length;const avg=d?arr.reduce((a,b)=>a+b,0)/d:0;const n=np(arr);const IF=n/ftp;return{d,avg,np:n,IF,tss:d/3600*IF*IF*100,kj:avg*d/1000,max:Math.max(0,...arr)}}
-
-/* ---------- profile chart ---------- */
-function drawProfile(svg,segs,o={}){
- const W=svg.clientWidth||600,H=+svg.getAttribute('height'),pb=24,pt=18;
- const T=Math.max(total(segs),60),ftp=S.ftp;
- const maxW=Math.max(ftp*1.25,...segs.map(s=>Math.max(s.w0,s.w1)*1.12),...(o.trace||[]).map(p=>p*1.05));
- const x=t=>t/T*W,y=w=>H-pb-(w/maxW)*(H-pb-pt);
- let h='';
- const step=T>5400?1200:T>2400?600:T>900?300:T>300?60:30;
- for(let t=step;t<T;t+=step){const X=x(t);h+=`<line class="grid" x1="${X}" x2="${X}" y1="${pt}" y2="${H-pb}"/>`;if(X>20&&X<W-20)h+=`<text x="${X}" y="${H-6}" text-anchor="middle">${fmt(t)}</text>`}
- let acc=0;
- segs.forEach((s,i)=>{
-  const x0=x(acc).toFixed(1),x1=Math.max(x(acc),x(acc+s.dur)-(i<segs.length-1?.8:0)).toFixed(1);let fill=zc((s.w0+s.w1)/2,ftp);
-  if(s.w0!==s.w1){const n=Math.max(2,Math.min(24,Math.round(s.dur/20)));const gid=(svg.id||'p')+'g'+i;let st='';for(let k=0;k<n;k++){const c=zc(s.w0+(s.w1-s.w0)*((k+.5)/n),ftp);st+=`<stop offset="${k/n}" style="stop-color:${c}"/><stop offset="${(k+1)/n}" style="stop-color:${c}"/>`}h+=`<defs><linearGradient id="${gid}">${st}</linearGradient></defs>`;fill=`url(#${gid})`}
-  h+=`<path class="blk" data-i="${i}" style="animation-delay:${Math.min(i*25,700)}ms" fill="${fill}" d="M${x0} ${H-pb} L${x0} ${y(s.w0).toFixed(1)} L${x1} ${y(s.w1).toFixed(1)} L${x1} ${H-pb}Z"/>`;
-  if(o.sel===s.id)h+=`<rect class="sel" fill="none" rx="3" x="${x(acc)+1}" y="${y(Math.max(s.w0,s.w1))-1}" width="${Math.max(2,x(s.dur)-2)}" height="${H-pb-y(Math.max(s.w0,s.w1))+1}"/>`;
-  acc+=s.dur});
- if(o.prog!=null)h+=`<rect class="done" x="0" y="${pt-4}" width="${x(o.prog)}" height="${H-pb-pt+4}"/>`;
- const fy=y(ftp);h+=`<line class="ftp" x1="0" x2="${W}" y1="${fy}" y2="${fy}"/><text class="ftpl" x="${W-4}" y="${fy-6}" text-anchor="end">FTP ${ftp} W</text>`;
- if(o.trace&&o.trace.length>1){const tr=o.trace;const pts=tr.map((p,k)=>`${x(k).toFixed(1)},${y(p).toFixed(1)}`).join(' ');h+=`<polyline class="trace" points="${pts}"/>`}
- if(o.prog!=null){const X=x(o.prog);h+=`<line class="cur" x1="${X}" x2="${X}" y1="${pt-6}" y2="${H-pb}"/><circle cx="${X}" cy="${pt-6}" r="5" fill="var(--acc)"/>`}
- if(!segs.length)h+=`<text x="${W/2}" y="${H/2}" text-anchor="middle">Noch keine Intervalle – füge Blöcke hinzu oder wähle eine Vorlage</text>`;
- svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=h;
-}
-
-/* ---------- builder UI ---------- */
-const segsEl=$('segs'),bProf=$('bProf');
-function statsHtml(st){return[[fmt(st.d),'Dauer'],[Math.round(st.avg)+' W','Ø Leistung'],[Math.round(st.np)+' W','Normalisiert'],[dec(st.IF,2),'Intensität (IF)'],[Math.round(st.tss),'TSS'],[Math.round(st.kj),'kJ']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('')}
-function renderChart(grow){bProf.classList.toggle('grow',!!grow);drawProfile(bProf,S.segs,{sel:S.sel});$('bStats').innerHTML=statsHtml(workoutStats(S.segs,S.ftp));$('bTitle').textContent=S.name||'Ohne Namen';save()}
-function rowHtml(s,i,isNew){const avg=(s.w0+s.w1)/2;const ramp=s.w0!==s.w1;
- return `<div class="seg${S.sel===s.id?' sel':''}${isNew?' new':''}" data-id="${s.id}">
- <span class="sw" style="background:${zc(avg,S.ftp)}"></span>
- <label class="nmw">${ramp?'Rampe':'Block'} ${i+1}<input data-f="name" id="n-${s.id}" value="${esc(s.name)}"></label>
- <label>Dauer<input data-f="dur" id="d-${s.id}" value="${fmt(s.dur)}" inputmode="numeric"></label>
- <label>${ramp?'Start W':'Watt'}<input data-f="w0" id="a-${s.id}" type="number" min="0" max="2000" value="${s.w0}" inputmode="numeric"></label>
- <label>${ramp?'Ende W':'Ende W'}<input data-f="w1" id="b-${s.id}" type="number" min="0" max="2000" value="${s.w1}" inputmode="numeric"></label>
- <span class="pct">${Math.round(avg/S.ftp*100)} % · ${ZN[zoneIdx(avg,S.ftp)]}</span>
- <span class="acts"><button data-a="up" title="Nach oben" aria-label="Nach oben">${IC.up}</button><button data-a="dn" title="Nach unten" aria-label="Nach unten">${IC.dn}</button><button data-a="cp" title="Duplizieren" aria-label="Duplizieren">${IC.cp}</button><button data-a="rm" title="Löschen" aria-label="Löschen">${IC.x}</button></span></div>`}
-function renderList(newId){segsEl.innerHTML=S.segs.length?S.segs.map((s,i)=>rowHtml(s,i,s.id===newId)).join(''):'<div class="empty">Leeres Workout. Füge einen Block, eine Rampe oder eine Intervall-Serie hinzu.</div>'}
-function renderAll(grow,newId){renderList(newId);renderChart(grow);renderRide()}
-function refreshRow(s){const el=segsEl.querySelector(`[data-id="${s.id}"]`);if(!el)return;const avg=(s.w0+s.w1)/2;el.querySelector('.sw').style.background=zc(avg,S.ftp);el.querySelector('.pct').textContent=`${Math.round(avg/S.ftp*100)} % · ${ZN[zoneIdx(avg,S.ftp)]}`}
-let before=null;
-segsEl.addEventListener('focusin',()=>{before=snap()});
-segsEl.addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;const id=e.target.closest('.seg').dataset.id;const s=S.segs.find(x=>x.id===id);if(!s)return;
- if(f==='name')s.name=e.target.value;else if(f==='dur'){const d=parseDur(e.target.value);if(d>0)s.dur=d}else{const v=Math.max(0,Math.min(2000,+e.target.value||0));const wasFlat=s.w0===s.w1;s[f]=v;if(f==='w0'&&wasFlat&&!s.ramp)s.w1=v,segsEl.querySelector(`#b-${id}`).value=v}
- S.sel=id;refreshRow(s);renderChart();renderRide()});
-segsEl.addEventListener('change',e=>{if(before&&before!==snap())pushUndo(before);before=snap();if(e.target.dataset.f==='dur'){const s=S.segs.find(x=>x.id===e.target.closest('.seg').dataset.id);if(s)e.target.value=fmt(s.dur)}const s=S.segs.find(x=>x.id===e.target.closest('.seg')?.dataset.id);if(s&&s.w0!==s.w1)s.ramp=true;renderList()});
-segsEl.addEventListener('click',e=>{const row=e.target.closest('.seg');if(!row)return;const id=row.dataset.id;const i=S.segs.findIndex(x=>x.id===id);const a=e.target.closest('button')?.dataset.a;
- if(!a){if(S.sel!==id){S.sel=id;segsEl.querySelectorAll('.seg').forEach(r=>r.classList.toggle('sel',r.dataset.id===id));renderChart()}return}
- pushUndo();
- if(a==='rm'){S.segs.splice(i,1);if(S.sel===id)S.sel=null}
- if(a==='cp'){const c={...S.segs[i],id:nid()};S.segs.splice(i+1,0,c);S.sel=c.id;renderAll(false,c.id);return}
- if(a==='up'&&i>0)[S.segs[i-1],S.segs[i]]=[S.segs[i],S.segs[i-1]];
- if(a==='dn'&&i<S.segs.length-1)[S.segs[i+1],S.segs[i]]=[S.segs[i],S.segs[i+1]];
- renderAll()});
-bProf.addEventListener('click',e=>{const b=e.target.closest('.blk');if(!b)return;const s=S.segs[+b.dataset.i];if(!s)return;S.sel=s.id;renderList();renderChart();const el=segsEl.querySelector(`[data-id="${s.id}"]`);el?.scrollIntoView({behavior:'smooth',block:'nearest'});el?.querySelector('input[data-f="w0"]')?.focus({preventScroll:true})});
-const insertAt=()=>{const i=S.segs.findIndex(x=>x.id===S.sel);return i<0?S.segs.length:i+1};
-$('addB').onclick=()=>{pushUndo();const last=S.segs[insertAt()-1];const s=seg('Block',300,last?last.w1:r5(S.ftp*.7));S.segs.splice(insertAt(),0,s);S.sel=s.id;renderAll(false,s.id)};
-$('addR').onclick=()=>{pushUndo();const s=seg('Rampe',300,r5(S.ftp*.5),r5(S.ftp*.85));s.ramp=true;S.segs.splice(insertAt(),0,s);S.sel=s.id;renderAll(false,s.id)};
-$('clr').onclick=()=>{if(!S.segs.length)return;pushUndo();S.segs=[];S.sel=null;renderAll();toast('Workout geleert – Rückgängig holt es zurück')};
-$('addS').onclick=()=>{const n=Math.max(1,Math.min(50,+$('sN').value||1)),onD=parseDur($('sOnD').value),offD=parseDur($('sOffD').value),onW=+$('sOnW').value||0,offW=+$('sOffW').value||0;
- if(!onD){toast('Bitte eine Belastungsdauer angeben, z. B. 3:00');return}
- pushUndo();const nm=$('sName').value.trim()||'Intervall';const a=[];for(let i=0;i<n;i++){a.push(seg(`${nm} ${i+1}/${n}`,onD,onW));if(offD&&i<n-1)a.push(seg('Pause',offD,offW))}
- const at=insertAt();S.segs.splice(at,0,...a);S.sel=a[a.length-1].id;renderAll(true);toast(`${n} Intervalle eingefügt`)};
-$('undo').onclick=()=>{const u=undoStack.pop();if(!u){toast('Nichts zum Rückgängigmachen');return}const o=JSON.parse(u);S.name=o.name;S.segs=o.segs;$('wName').value=S.name;renderAll()};
-$('wName').addEventListener('input',e=>{S.name=e.target.value;renderChart();renderRide()});
-$('ftp').addEventListener('input',e=>{const v=+e.target.value;if(v>=50&&v<=600){S.ftp=v;renderAll()}});
-$('presets').innerHTML=PRESETS.map((p,i)=>`<button data-p="${i}">${esc(p[0])}</button>`).join('');
-$('presets').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(ride.mode!=='idle'&&ride.mode!=='done'){toast('Während einer Fahrt nicht möglich');return}pushUndo();const p=PRESETS[+b.dataset.p];S.name=p[0];S.segs=p[1](S.ftp);S.sel=null;$('wName').value=S.name;renderAll(true);toast(`Vorlage „${p[0]}“ geladen`)};
-/* library */
-let lib=store.get('lib',[]);
-function renderLib(){$('lib').innerHTML=lib.length?lib.map((w,i)=>`<div><span title="${esc(w.name)}">${esc(w.name)} <small class="mute">${fmt(total(w.segs))}</small></span><button data-l="${i}">Laden</button><button data-d="${i}" aria-label="Löschen">${IC.x}</button></div>`).join(''):'<small class="mute">Noch keine gespeicherten Workouts.</small>'}
-$('save').onclick=()=>{const nm=S.name.trim()||'Workout';const i=lib.findIndex(w=>w.name===nm);const w={name:nm,segs:JSON.parse(JSON.stringify(S.segs))};if(i>=0)lib[i]=w;else lib.unshift(w);store.set('lib',lib);renderLib();toast(`„${nm}“ gespeichert`)};
-$('lib').onclick=e=>{const l=e.target.dataset.l,d=e.target.dataset.d;if(l!=null){if(ride.mode==='running'||ride.mode==='paused'){toast('Während einer Fahrt nicht möglich');return}pushUndo();const w=lib[+l];S.name=w.name;S.segs=w.segs.map(s=>({...s,id:nid()}));$('wName').value=S.name;S.sel=null;renderAll(true)}if(d!=null){lib.splice(+d,1);store.set('lib',lib);renderLib()}};
-$('copyJ').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify({name:S.name,ftp:S.ftp,intervals:S.segs.map(({name,dur,w0,w1})=>({name,sekunden:dur,watt_start:w0,watt_ende:w1}))},null,1));toast('Workout als JSON kopiert')}catch{toast('Kopieren wurde vom Browser blockiert')}};
-document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'&&view==='bauen'&&!/INPUT/.test(document.activeElement.tagName)){e.preventDefault();$('undo').click()}});
-function save(){store.set('cur',{name:S.name,ftp:S.ftp,segs:S.segs})}
-
-/* ---------- Bluetooth ---------- */
-const UUID={ftms:0x1826,ibd:0x2ad2,fcp:0x2ad9,frange:0x2ad8,cps:0x1818,cpm:0x2a63,hrs:0x180d,hrm:0x2a37,wahoo:'a026e005-0a7d-4ab3-97fa-f1500f9feb8b'};
-const live={power:null,cad:null,spd:null,hr:null,tP:-1e9,tC:-1e9,tH:-1e9};
-class Trainer{
- constructor(){this.q=Promise.resolve();this.cp=null;this.kind=null;this.target=null;this.crank=null;this.retries=0}
- async connect(){
-  if(!navigator.bluetooth)throw new Error('nobt');
-  this.dev=await navigator.bluetooth.requestDevice({filters:[{services:[UUID.ftms]},{services:[UUID.cps]},{namePrefix:'KICKR'},{namePrefix:'Wahoo'}],optionalServices:[UUID.ftms,UUID.cps,UUID.hrs,'device_information']});
-  this.dev.addEventListener('gattserverdisconnected',()=>this.lost());
-  await this.setup();
- }
- async setup(){
-  setDev('T','busy','Verbinde mit '+(this.dev.name||'Trainer')+' …');
-  const srv=await this.dev.gatt.connect();this.srv=srv;
-  let ftms=null,cps=null;
-  try{ftms=await srv.getPrimaryService(UUID.ftms)}catch{}
-  try{cps=await srv.getPrimaryService(UUID.cps)}catch{}
-  if(ftms){
-   this.cp=await ftms.getCharacteristic(UUID.fcp);
-   this.cp.addEventListener('characteristicvaluechanged',e=>this.onCP(e.target.value));
-   await this.cp.startNotifications();
-   const ibd=await ftms.getCharacteristic(UUID.ibd);
-   ibd.addEventListener('characteristicvaluechanged',e=>this.onIBD(e.target.value));
-   await ibd.startNotifications();
-   try{const r=await(await ftms.getCharacteristic(UUID.frange)).readValue();this.range=[r.getInt16(0,true),r.getInt16(2,true)]}catch{}
-   this.kind='FTMS';
-   await this.write([0x00]);await this.write([0x07]);
-  }
-  if(cps){
-   try{const m=await cps.getCharacteristic(UUID.cpm);m.addEventListener('characteristicvaluechanged',e=>this.onCPM(e.target.value));await m.startNotifications()}catch{}
-   if(!ftms){
-    try{this.cp=await cps.getCharacteristic(UUID.wahoo);this.cp.addEventListener('characteristicvaluechanged',()=>{});await this.cp.startNotifications();await this.write([0x20,0xee,0xfc]);this.kind='Wahoo'}catch{this.kind='Nur Leistung'}
-   }
-  }
-  if(!ftms&&!cps)throw new Error('nosvc');
-  this.retries=0;
-  setDev('T','on',`${this.dev.name||'Trainer'} · ${this.kind==='Nur Leistung'?'ohne ERG':this.kind+' ERG'}`);
-  if(this.target!=null)this.setPower(this.target,true);
- }
- write(bytes){if(!this.cp)return Promise.resolve();const buf=new Uint8Array(bytes);
-  this.q=this.q.then(()=>(this.cp.writeValueWithResponse?this.cp.writeValueWithResponse(buf):this.cp.writeValue(buf))).catch(err=>console.warn('BLE write',err));return this.q}
- setPower(w,force){w=Math.round(w);if(this.range)w=Math.max(this.range[0],Math.min(this.range[1],w));if(!force&&w===this.target)return;this.target=w;
-  if(this.kind==='FTMS')this.write([0x05,w&255,(w>>8)&255]);else if(this.kind==='Wahoo')this.write([0x42,w&255,(w>>8)&255])}
- release(){this.target=null;if(this.kind==='FTMS')this.write([0x11,0,0,0,0,40,51]);else if(this.kind==='Wahoo')this.write([0x41,0])}
- onCP(dv){if(dv.getUint8(0)===0x80&&dv.byteLength>=3&&dv.getUint8(2)!==1){const op=dv.getUint8(1);if(op===0x05||op===0x07){this.write([0x00]);if(this.target!=null)this.setPower(this.target,true)}}}
- onIBD(dv){try{const f=dv.getUint16(0,true);let o=2;
-  if(!(f&1)){live.spd=dv.getUint16(o,true)/100;o+=2}
-  if(f&2)o+=2;
-  if(f&4){live.cad=dv.getUint16(o,true)/2;live.tC=performance.now();o+=2}
-  if(f&8)o+=2;if(f&16)o+=3;if(f&32)o+=2;
-  if(f&64){live.power=dv.getInt16(o,true);live.tP=performance.now();o+=2}
-  if(f&128)o+=2;if(f&256)o+=5;
-  if(f&512&&!hrm.on){const h=dv.getUint8(o);if(h){live.hr=h;live.tH=performance.now()}}
- }catch{}}
- onCPM(dv){try{const f=dv.getUint16(0,true);const p=dv.getInt16(2,true);if(this.kind!=='FTMS'){live.power=p;live.tP=performance.now()}let o=4;if(f&1)o+=1;if(f&4)o+=2;if(f&16){if(this.kind!=='FTMS'){const now=performance.now();const rev=dv.getUint32(o,true),tm=dv.getUint16(o+4,true);if(this.wheel){const dr=rev-this.wheel[0],dt=((tm-this.wheel[1]+65536)%65536)/2048;if(dt>0&&dr>=0&&dr<100)live.spd=dr*2.105/dt*3.6}this.wheel=[rev,tm,now]}o+=6}
-  if(f&32){const rev=dv.getUint16(o,true),tm=dv.getUint16(o+2,true);if(this.crank){const dr=(rev-this.crank[0]+65536)%65536,dt=((tm-this.crank[1]+65536)%65536)/1024;if(dt>0&&dr<10&&(performance.now()-live.tC>2500||this.kind!=='FTMS')){live.cad=dr/dt*60;live.tC=performance.now()}}this.crank=[rev,tm]}
- }catch{}}
- async lost(){if(this.manual)return;setDev('T','busy','Verbindung verloren – verbinde neu …');
-  while(this.retries<5){this.retries++;await new Promise(r=>setTimeout(r,1500*this.retries));try{await this.setup();toast('Trainer wieder verbunden');return}catch{}}
-  setDev('T','','Getrennt');trainer=null;toast('Trainer getrennt')}
- disconnect(){this.manual=true;try{this.release()}catch{}setTimeout(()=>{try{this.dev.gatt.disconnect()}catch{}},300)}
-}
-class Demo{
- constructor(){this.kind='Demo';this.target=null;this.p=0;this.hr=72;this.c=0;
-  this.iv=setInterval(()=>{const t=this.target??(ride.mode==='running'?150:0);const want=t;this.p+=(want-this.p)*.35;const noise=(Math.random()-.5)*Math.max(6,want*.05);const pw=Math.max(0,Math.round(this.p+noise));
-   const cad=want>0?Math.round(88+(Math.random()-.5)*6+(want>S.ftp*1.2?8:0)):0;this.c+=(cad-this.c)*.5;
-   const hrT=want>0?62+118*Math.min(1.35,want/S.ftp):70;this.hr+=(hrT-this.hr)*.04;
-   const now=performance.now();live.power=pw;live.cad=Math.round(this.c);live.spd=pw>0?Math.cbrt(pw/0.3)*3.6:0;live.hr=Math.round(this.hr+(Math.random()-.5)*2);live.tP=live.tC=live.tH=now},1000)}
- setPower(w){this.target=Math.round(w)}
- release(){this.target=null}
- disconnect(){clearInterval(this.iv);this.target=null}
-}
-let trainer=null;
-const hrm={on:false};
-function setDev(k,st,txt){const el=$('dev'+k);el.classList.toggle('on',st==='on');el.classList.toggle('busy',st==='busy');if(k!=='D')$('dev'+k+'s').textContent=txt;
- if(k==='T')$('btnT').textContent=st==='on'&&trainer&&trainer.kind!=='Demo'?'Trennen':'Verbinden';
- if(k==='H')$('btnH').textContent=st==='on'?'Trennen':'Verbinden';
- if(k==='D')$('btnD').textContent=st==='on'?'Beenden':'Starten';
- $('rHint').style.display=trainer?'none':'flex'}
-function btErr(e){if(e?.name==='NotFoundError')return;console.warn(e);
- if(e?.message==='nobt')toast('Dieser Browser unterstützt kein Web Bluetooth. Bitte Chrome oder Edge verwenden (iPhone: Bluefy).');
- else if(e?.name==='SecurityError'||/permission|allowed|policy/i.test(e?.message||''))toast('Bluetooth ist hier gesperrt. Öffne die Seite direkt in Chrome/Edge über https oder als Datei.');
- else if(e?.message==='nosvc')toast('Gerät bietet keinen Trainer-Dienst (FTMS / Cycling Power).');
- else toast('Verbindung fehlgeschlagen: '+(e?.message||e))}
-async function connectTrainer(){
- if(trainer&&trainer.kind!=='Demo'){trainer.disconnect();trainer=null;setDev('T','','Nicht verbunden');return}
- try{if(trainer&&trainer.kind==='Demo'){trainer.disconnect();trainer=null;setDev('D','')}
-  const t=new Trainer();setDev('T','busy','Gerät auswählen …');await t.connect();trainer=t;applyTarget(true);toast('Trainer verbunden – ERG bereit')}
- catch(e){setDev('T','',trainer?'Verbunden':'Nicht verbunden');btErr(e)}}
-$('btnT').onclick=connectTrainer;$('hintT').onclick=connectTrainer;
-$('btnH').onclick=async()=>{
- if(hrm.on){try{hrm.dev.gatt.disconnect()}catch{}hrm.on=false;setDev('H','','Optional');return}
- try{if(!navigator.bluetooth)throw new Error('nobt');setDev('H','busy','Gerät auswählen …');
-  const d=await navigator.bluetooth.requestDevice({filters:[{services:[UUID.hrs]}]});hrm.dev=d;
-  const c=await(await(await d.gatt.connect()).getPrimaryService(UUID.hrs)).getCharacteristic(UUID.hrm);
-  c.addEventListener('characteristicvaluechanged',e=>{const v=e.target.value;const f=v.getUint8(0);live.hr=f&1?v.getUint16(1,true):v.getUint8(1);live.tH=performance.now()});
-  await c.startNotifications();hrm.on=true;setDev('H','on',d.name||'Pulsgurt');
-  d.addEventListener('gattserverdisconnected',()=>{hrm.on=false;setDev('H','','Getrennt')});toast('Pulsgurt verbunden')}
- catch(e){setDev('H','','Optional');btErr(e)}};
-function toggleDemo(){if(trainer&&trainer.kind==='Demo'){trainer.disconnect();trainer=null;setDev('D','');toast('Demo beendet');return}
- if(trainer){toast('Erst den echten Trainer trennen');return}
- trainer=new Demo();setDev('D','on');applyTarget(true);toast('Demo-Trainer aktiv – simulierte Leistung, Kadenz und Puls');if(view==='bauen')location.hash='fahren'}
-$('btnD').onclick=toggleDemo;$('hintD').onclick=toggleDemo;
-
-/* ---------- ride engine ---------- */
-const ride={mode:'idle',t:0,last:0,idx:-1,scale:1,erg:true,samples:[],free:null,lastSec:-1,beeped:-1,started:null};
-let actx=null;
-function beep(f=880,d=.12,v=.18){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(v,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+d)}catch{}}
-let wake=null;async function lock(){try{wake=await navigator.wakeLock?.request('screen')}catch{}}
-function curTarget(){if(ride.mode==='running'||ride.mode==='paused'){const a=targetAt(S.segs,ride.t);return a?Math.round(a.w*ride.scale):null}return ride.free}
-function applyTarget(force){if(!trainer)return;const t=curTarget();if(!ride.erg||t==null){if(trainer.target!=null)trainer.release();return}trainer.setPower(t,force)}
-function setZone(w){document.documentElement.style.setProperty('--zone',w?zc(w,S.ftp):'var(--z2)')}
-function showOv(name,w){$('ovN').textContent=name;$('ovW').textContent=w+' W';const ov=$('ov');ov.classList.remove('show');void ov.offsetWidth;ov.classList.add('show')}
-async function countdown(){const c=$('cnt'),n=$('cntN');c.classList.add('show');for(const k of[3,2,1]){n.textContent=k;n.style.animation='none';void n.offsetWidth;n.style.animation='';beep(660,.15);await new Promise(r=>setTimeout(r,1000))}c.classList.remove('show');beep(1180,.35,.25)}
-async function start(){
- if(!S.segs.length){toast('Das Workout ist leer – baue zuerst Intervalle');location.hash='bauen';return}
- if(ride.mode==='paused'){ride.mode='running';ride.last=performance.now();applyTarget(true);updCtl();return}
- if(ride.mode==='running'){ride.mode='paused';updCtl();return}
- if(!trainer)toast('Kein Trainer verbunden – Workout läuft ohne ERG-Steuerung');
- Object.assign(ride,{t:0,idx:-1,samples:[],lastSec:-1,beeped:-1,started:new Date(),mode:'count'});updCtl();lock();
- await countdown();ride.mode='running';ride.last=performance.now();document.body.classList.add('riding');updCtl()}
-function finish(abort){
- const was=ride.mode;ride.mode='done';document.body.classList.remove('riding');try{wake?.release()}catch{}
- if(trainer)trainer.release();updCtl();
- if(ride.samples.length<20){if(was!=='idle')toast('Fahrt beendet (zu kurz zum Speichern)');ride.mode='idle';updCtl();renderRide();return}
- const pw=ride.samples.map(s=>s.p),hr=ride.samples.map(s=>s.h).filter(Boolean),cad=ride.samples.map(s=>s.c).filter(Boolean);
- const avg=pw.reduce((a,b)=>a+b,0)/pw.length,n=np(pw),IF=n/S.ftp;
- const rec={id:Date.now(),date:ride.started.getTime(),name:S.name,ftp:S.ftp,dur:pw.length,avg:Math.round(avg),np:Math.round(n),max:Math.max(...pw),kj:Math.round(avg*pw.length/1000),tss:Math.round(pw.length/3600*IF*IF*100),hr:hr.length?Math.round(hr.reduce((a,b)=>a+b,0)/hr.length):null,cad:cad.length?Math.round(cad.reduce((a,b)=>a+b,0)/cad.length):null,aborted:!!abort,
-  trace:pw.filter((_,i)=>i%5===0),segs:S.segs.map(({name,dur,w0,w1})=>({name,dur,w0,w1})),samples:ride.samples};
- const hist=store.get('hist',[]);const light={...rec};delete light.samples;hist.unshift(light);store.set('hist',hist.slice(0,100));lastRec=rec;
- $('dName').textContent=`${rec.name} · ${new Date(rec.date).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'})}${abort?' · vorzeitig beendet':''}`;
- $('dStats').innerHTML=[[fmt(rec.dur),'Dauer'],[rec.avg+' W','Ø Leistung'],[rec.np+' W','Normalisiert'],[rec.max+' W','Maximum'],[rec.kj,'kJ'],[rec.tss,'TSS'],[rec.hr??'–','Ø Puls'],[rec.cad??'–','Ø Kadenz']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
- const d=$('dlg');try{d.showModal()}catch{d.setAttribute('open','')}
- requestAnimationFrame(()=>drawProfile($('dProf'),S.segs,{trace:pw}));
- beep(880,.15);setTimeout(()=>beep(1320,.4),180);renderHist()}
-let lastRec=null;
-$('dOk').onclick=()=>{$('dlg').close();ride.mode='idle';updCtl();renderRide()};
-$('dTcx').onclick=()=>{if(!lastRec)return;const t0=lastRec.date;const pts=lastRec.samples.map((s,i)=>`<Trackpoint><Time>${new Date(t0+i*1000).toISOString()}</Time>${s.h?`<HeartRateBpm><Value>${s.h}</Value></HeartRateBpm>`:''}${s.c?`<Cadence>${Math.round(s.c)}</Cadence>`:''}<Extensions><ns3:TPX><ns3:Watts>${s.p}</ns3:Watts></ns3:TPX></Extensions></Trackpoint>`).join('');
- const xml=`<?xml version="1.0" encoding="UTF-8"?><TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2" xmlns:ns3="http://www.garmin.com/xmlschemas/ActivityExtension/v2"><Activities><Activity Sport="Biking"><Id>${new Date(t0).toISOString()}</Id><Lap StartTime="${new Date(t0).toISOString()}"><TotalTimeSeconds>${lastRec.dur}</TotalTimeSeconds><DistanceMeters>0</DistanceMeters><Calories>${lastRec.kj}</Calories><Intensity>Active</Intensity><TriggerMethod>Manual</TriggerMethod><Track>${pts}</Track></Lap><Notes>${esc(lastRec.name)}</Notes></Activity></Activities></TrainingCenterDatabase>`;
- try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([xml],{type:'application/xml'}));a.download=`wattwerk-${new Date(t0).toLocaleDateString('sv')}.tcx`;document.body.appendChild(a);a.click();a.remove();toast('TCX-Datei erstellt – z. B. in Strava hochladen')}catch{toast('Download nicht möglich')}};
-$('play').onclick=start;
-$('stop').onclick=()=>{if(ride.mode==='running'||ride.mode==='paused')finish(true)};
-$('skip').onclick=()=>{if(ride.mode!=='running'&&ride.mode!=='paused')return;const a=targetAt(S.segs,ride.t);if(a)ride.t=a.start+S.segs[a.i].dur+.001};
-const setScale=d=>{ride.scale=Math.max(.5,Math.min(1.5,Math.round((ride.scale+d)*100)/100));$('iVal').textContent=Math.round(ride.scale*100)+' %';applyTarget();renderRide()};
-$('iUp').onclick=()=>setScale(.05);$('iDn').onclick=()=>setScale(-.05);
-$('ergBtn').onclick=()=>{ride.erg=!ride.erg;$('ergBtn').textContent=ride.erg?'ERG an':'ERG aus';$('ergTag').classList.toggle('off',!ride.erg);$('ergTxt').textContent=ride.erg?'ERG aktiv':'ERG aus';applyTarget(true);toast(ride.erg?'ERG-Modus aktiv – der Trainer hält die Zielwatt':'ERG aus – Trainer gibt die Steuerung frei')};
-$('frR').oninput=e=>{$('frV').textContent=e.target.value+' W';if(ride.free!=null){ride.free=+e.target.value;applyTarget();renderRide()}};
-$('frGo').onclick=()=>{if(ride.mode==='running'||ride.mode==='paused'){toast('Erst das Workout beenden');return}if(ride.free!=null){ride.free=null;$('frGo').textContent='Freie Fahrt: Watt setzen';if(trainer)trainer.release();setZone(0);renderRide();return}
- ride.free=+$('frR').value;$('frGo').textContent='Freie Fahrt beenden';applyTarget(true);if(!trainer)toast('Kein Trainer verbunden');renderRide()};
-document.addEventListener('keydown',e=>{if(view!=='fahren'||/INPUT|BUTTON/.test(document.activeElement.tagName)&&e.key===' ')return;if(e.key===' '){e.preventDefault();start()}if(e.key==='ArrowUp'){e.preventDefault();setScale(.05)}if(e.key==='ArrowDown'){e.preventDefault();setScale(-.05)}if(e.key==='ArrowRight')$('skip').click()});
-function updCtl(){const m=ride.mode;$('play').textContent=m==='running'?'Pause':m==='paused'?'Weiter':m==='count'?'…':'Start';$('play').disabled=m==='count';
- $('skip').disabled=$('stop').disabled=!(m==='running'||m==='paused');$('freeBox').style.opacity=m==='running'||m==='paused'?.5:1}
-
-/* tick */
-setInterval(()=>{
- const now=performance.now();
- if(ride.mode==='running'){
-  ride.t+=(now-ride.last)/1000;ride.last=now;
-  const T=total(S.segs);if(ride.t>=T){finish(false);return}
-  const a=targetAt(S.segs,ride.t);
-  if(a.i!==ride.idx){const first=ride.idx===-1;ride.idx=a.i;const s=S.segs[a.i];const w=Math.round(s.w0*ride.scale);if(!first)beep(1046,.3,.22);showOv(s.name,s.w0===s.w1?w:`${w}→${Math.round(s.w1*ride.scale)}`)}
-  const left=Math.ceil(a.left);if(left<=3&&left>=1&&ride.beeped!==left+'-'+a.i){ride.beeped=left+'-'+a.i;beep(740,.1)}
-  const sec=Math.floor(ride.t);if(sec!==ride.lastSec){ride.lastSec=sec;const fresh=now-live.tP<3000;ride.samples.push({p:fresh?Math.max(0,live.power||0):0,c:now-live.tC<3000?live.cad:null,h:now-live.tH<5000?live.hr:null,tg:Math.round(a.w*ride.scale)})}
-  applyTarget();
- }else ride.last=now;
- renderRideLight();
-},250);
-/* periodic re-assert for trainers that drop ERG */
-setInterval(()=>{if(trainer&&trainer.kind!=='Demo'&&ride.erg&&curTarget()!=null)applyTarget(true)},15000);
-
-/* ride render */
-let disp=0,lastHrBeat=0;
-function renderRide(){$('rTitle').textContent=S.name||'Workout';drawProfile($('rProf'),S.segs,{prog:ride.mode==='idle'?null:ride.t,trace:ride.samples.map(s=>s.p)});lastProfDraw=performance.now();renderRideLight()}
-let lastProfDraw=0;
-function renderRideLight(){
- const now=performance.now();const T=total(S.segs);
- const t=curTarget();setZone(t);
- $('tgt').textContent=t??'–';
- const pFresh=now-live.tP<3000,p=pFresh?live.power:null;
- $('mCad').textContent=now-live.tC<3000&&live.cad!=null?Math.round(live.cad):'–';
- const hrOk=now-live.tH<5000&&live.hr;const hb=$('mHr');hb.textContent=hrOk?live.hr:'–';
- if(hrOk&&now-lastHrBeat>60000/live.hr){lastHrBeat=now;hb.classList.remove('beat');void hb.offsetWidth;hb.classList.add('beat')}
- $('mSpd').textContent=pFresh&&live.spd!=null?dec(live.spd,1):'–';
- const sm=ride.samples;const avg=sm.length?sm.reduce((a,s)=>a+s.p,0)/sm.length:0;
- $('mAvg').textContent=sm.length?Math.round(avg):'–';$('mKj').textContent=Math.round(avg*sm.length/1000);$('mEl').textContent=fmt(ride.t);
- $('rTot').textContent=`${fmt(ride.mode==='idle'?0:ride.t)} / ${fmt(T)}`;
- // gauge
- const maxG=Math.max(S.ftp*1.6,(t||0)*1.3,p||0);
- $('gVal').setAttribute('stroke-dasharray',`${Math.min(100,(disp/maxG)*100).toFixed(2)} 100`);
- $('gVal').setAttribute('stroke',p!=null?zc(p,S.ftp):'var(--line)');
- $('gTick').setAttribute('transform',`rotate(${(t!=null?(-135+Math.min(1,t/maxG)*270):-135).toFixed(1)} 150 150)`);$('gTick').style.opacity=t!=null?1:0;
- $('dev').textContent=p!=null&&t!=null?(Math.abs(p-t)<=8?'im Ziel':(p>t?'+':'−')+Math.abs(Math.round(p-t))+' W'):'\u00a0';
- // segment box
- if(ride.mode==='running'||ride.mode==='paused'){const a=targetAt(S.segs,ride.t);if(a){const s=S.segs[a.i],nx=S.segs[a.i+1];$('sNm').textContent=(ride.mode==='paused'?'Pausiert · ':'')+`${s.name} · ${a.i+1}/${S.segs.length}`;$('sCd').textContent=fmt(Math.ceil(a.left));$('sBar').style.transform=`scaleX(${((ride.t-a.start)/s.dur).toFixed(4)})`;$('sNx').textContent=nx?`Als Nächstes: ${nx.name} · ${Math.round(nx.w0*ride.scale)} W · ${fmt(nx.dur)}`:'Letztes Intervall'}}
- else if(ride.free!=null){$('sNm').textContent='Freie Fahrt';$('sCd').textContent=ride.free+' W';$('sBar').style.transform='scaleX(1)';$('sNx').textContent='Watt mit dem Regler unten ändern'}
- else{const s=S.segs[0];$('sNm').textContent='Bereit';$('sCd').textContent=fmt(T);$('sBar').style.transform='scaleX(0)';$('sNx').textContent=s?`Start mit: ${s.name} · ${s.w0} W`:'Kein Workout geladen'}
- if(ride.mode==='running'&&now-lastProfDraw>1000)renderRide();
-}
-/* smooth power number + gauge */
-function anim(){const now=performance.now();const p=now-live.tP<3000?live.power:0;disp+=(p-disp)*.12;if(Math.abs(p-disp)<.5)disp=p;$('pw').textContent=now-live.tP<3000?Math.round(disp):'–';
- const maxG=Math.max(S.ftp*1.6,(curTarget()||0)*1.3,p||0);$('gVal').setAttribute('stroke-dasharray',`${Math.min(100,(disp/maxG)*100).toFixed(2)} 100`);requestAnimationFrame(anim)}
-requestAnimationFrame(anim);
-
-/* ---------- history ---------- */
-function renderHist(){const h=store.get('hist',[]);
- $('hSum').textContent=h.length?`${h.length} ${h.length===1?'Einheit':'Einheiten'} · ${dec(h.reduce((a,r)=>a+r.dur,0)/3600,1)} h · ${h.reduce((a,r)=>a+r.kj,0)} kJ`:'';
- $('hist').innerHTML=h.length?h.map((r,i)=>{const mx=Math.max(...r.trace,1)*1.1;const pts=r.trace.map((p,k)=>`${(k/(r.trace.length-1||1)*300).toFixed(1)},${(70-p/mx*66).toFixed(1)}`).join(' ');
-  return `<div class="hc" style="--hz:${zc(r.np,r.ftp)}"><div class="row"><h3 class="sp">${esc(r.name)}</h3><button class="g" data-h="${i}" aria-label="Eintrag löschen">${IC.x}</button></div><small class="mute">${new Date(r.date).toLocaleString('de-DE',{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}${r.aborted?' · abgebrochen':''}</small>
-  <svg viewBox="0 0 300 70" preserveAspectRatio="none"><polygon points="0,70 ${pts} 300,70" fill="${zc(r.np,r.ftp)}" opacity=".35"/><polyline points="${pts}" fill="none" stroke="${zc(r.np,r.ftp)}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
-  <div class="k"><div><b>${fmt(r.dur)}</b><span>Dauer</span></div><div><b>${r.avg}</b><span>Ø W</span></div><div><b>${r.np}</b><span>NP</span></div><div><b>${r.tss}</b><span>TSS</span></div></div></div>`}).join(''):'<div class="empty" style="grid-column:1/-1">Noch keine Fahrten. Starte ein Workout unter „Fahren“ – oder probiere es im Demo-Modus aus.</div>'}
-$('hist').onclick=e=>{const i=e.target.closest('[data-h]')?.dataset.h;if(i==null)return;const h=store.get('hist',[]);h.splice(+i,1);store.set('hist',h);renderHist()};
-
-/* ---------- routing ---------- */
-let view='bauen';
-function route(){const v=(location.hash||'#bauen').slice(1);view=['bauen','fahren','verlauf'].includes(v)?v:'bauen';
- document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+view));
- document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===view));
- requestAnimationFrame(()=>{if(view==='bauen')renderChart();if(view==='fahren')renderRide();if(view==='verlauf')renderHist()})}
-addEventListener('hashchange',route);
-$('goRide').onclick=()=>{location.hash='fahren'};
-const ro=new ResizeObserver(()=>{if(view==='bauen')drawProfile(bProf,S.segs,{sel:S.sel});if(view==='fahren')renderRide()});ro.observe(document.body);
-
-/* ---------- boot ---------- */
-function boot(d){
- const cur=d?.segs?d:store.get('cur',null);
- if(cur&&cur.segs&&cur.segs.length){S.name=cur.name;S.ftp=cur.ftp||250;S.segs=cur.segs.map(s=>({...s,id:s.id||nid()}))}
- else S.segs=PRESETS[0][1](S.ftp);
- $('wName').value=S.name;$('ftp').value=S.ftp;
- const sv=Math.round(S.ftp*1.15);$('sOnW').value=r5(sv);$('sOffW').value=r5(S.ftp*.5);$('frR').value=r5(S.ftp*.6);$('frV').textContent=$('frR').value+' W';
- renderLib();renderList();route();updCtl();setDev('T','','Nicht verbunden');
- if(!navigator.bluetooth)$('devTs').textContent='Browser ohne Bluetooth';
-}
-window.claude?.hot?.snapshot?.(()=>({name:S.name,ftp:S.ftp,segs:S.segs}));
-window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??null);
-}
-</script>
+<script src="js/store.js"></script>
+<script src="js/model.js"></script>
+<script src="js/chart.js"></script>
+<script src="js/ble.js"></script>
+<script src="js/builder.js"></script>
+<script src="js/ride.js"></script>
+<script src="js/history.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/app.js"></script>
 </body>
 </html>
