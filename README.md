@@ -22,3 +22,5 @@ Mit GitHub Pages (Settings → Pages → Branch `main`, Ordner `/`) läuft sie u
 Design-Feinschliff mit unslop von Damir Sokolovsky ([@heydamir](https://x.com/heydamir)).
 
 Das Apple-Liquid-Glass-Design (Seitenleiste, Tab-Leiste, Steuerleiste) folgt dem Skill apple-liquid-glass von Xenit (Mehmet), MIT-Lizenz; js/refraction.js stammt daraus.
+
+Nach jeder Fahrt öffnet sich eine Auswertung: Leistungs- und Pulszonen (Karvonen), aerob/anaerob, TRIMP, Efficiency Factor, aerobe Entkopplung, Pulsdrift und -erholung, Spitzenleistungen, FTP- und VO2max-Schätzung, W′-Balance (Skiba), Energie und Kadenz, dazu Fitness, Ermüdung und Form (CTL/ATL/TSB) im Verlauf. Alles Schätzwerte aus Standardformeln, keine medizinische Diagnose.

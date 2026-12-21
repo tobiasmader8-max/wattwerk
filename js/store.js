@@ -17,7 +17,7 @@ window.WW = {};
   };
   W.ACCENTS = [['#e8431b', 'Signal-Orange'], ['#d92d3a', 'Rot'], ['#2563eb', 'Blau'], ['#15803d', 'Grün'], ['#0e7490', 'Petrol']];
   W.DEF = {
-    ftp: 250, hrMax: 185, hrRest: 55, weight: 75,
+    ftp: 250, hrMax: 185, hrRest: 55, weight: 75, wp: 20,
     zones: [55, 75, 90, 105, 120, 150],
     zoneColors: ['#8fa3b0', '#2f80ed', '#1fae5f', '#f2c230', '#f2884a', '#e8453c', '#c2388f'],
     metrics: ['cad', 'hr', 'spd', 'avg', 'kj', 'left', 'el', 'np', 'wkg'].map((k, i) => ({ k, on: i < 7 })),

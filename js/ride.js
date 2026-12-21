@@ -47,7 +47,7 @@
     if (!wo || !wo.items.length) { W.toast('Dieses Training ist leer – füge zuerst Intervalle hinzu'); location.hash = 'training'; return; }
     if (!W.trainer) W.toast('Kein Trainer verbunden – das Training läuft ohne ERG-Steuerung');
     R.wo = wo; R.segs = W.flatten(wo);
-    Object.assign(R, { t: 0, idx: -1, samples: [], lastSec: -1, beeped: '', started: new Date(), mode: 'count', free: null });
+    Object.assign(R, { t: 0, idx: -1, samples: [], marks: [], lastSec: -1, beeped: '', started: new Date(), mode: 'count', free: null });
     $('frGo').textContent = 'Freie Fahrt starten';
     upd(); lock();
     await countdown();
@@ -66,13 +66,13 @@
       id: Date.now(), date: R.started.getTime(), name: R.wo.name, ftp: W.S.ftp, dur: pw.length, avg: Math.round(avg), np: Math.round(n), max: Math.max(...pw),
       kj: Math.round(avg * pw.length / 1000), tss: Math.round(pw.length / 3600 * IF * IF * 100),
       hr: hr.length ? Math.round(hr.reduce((a, b) => a + b, 0) / hr.length) : null, hrMax: hr.length ? Math.max(...hr) : null,
-      cad: cad.length ? Math.round(cad.reduce((a, b) => a + b, 0) / cad.length) : null, aborted: !!abort,
+      cad: cad.length ? Math.round(cad.reduce((a, b) => a + b, 0) / cad.length) : null, aborted: !!abort, weight: W.S.weight, hrMaxSet: W.S.hrMax, hrRest: W.S.hrRest, wp: W.S.wp, marks: R.marks.slice(),
       step: 2, trace: ds(pw), hrTrace: ds(sm.map(s => s.h || 0)), cadTrace: ds(sm.map(s => Math.round(s.c || 0))),
-      segs: R.segs.map(({ name, dur, w0, w1, free }) => ({ name, dur, w0: Math.round(w0 * (free ? 1 : R.scale)), w1: Math.round(w1 * (free ? 1 : R.scale)), free }))
+      segs: R.segs.map(({ name, dur, w0, w1, free, cad }) => ({ name, dur, w0: Math.round(w0 * (free ? 1 : R.scale)), w1: Math.round(w1 * (free ? 1 : R.scale)), free, cad: cad || null }))
     };
     const h = W.hist(); h.unshift(rec); W.saveHist(h);
     W.beep(880, .15); setTimeout(() => W.beep(1320, .4), 180);
-    W.history.openDetail(rec, true);
+    location.hash = 'auswertung/' + rec.id;
     R.mode = 'idle'; upd(); W.renderRide();
   }
   function skip() { if (!running()) return; const a = curSeg(); if (a) R.t = a.start + R.segs[a.i].dur + .001; }
@@ -88,7 +88,7 @@
       const a = curSeg(), s = R.segs[a.i];
       R.cadTarget = s.cad || null;
       if (a.i !== R.idx) {
-        const first = R.idx === -1; R.idx = a.i;
+        const first = R.idx === -1; R.idx = a.i; R.marks.push({ i: a.i, at: R.samples.length });
         if (!first) W.beep(1046, .3, .22);
         const val = s.free ? `Frei · ${s.level} %` : s.w0 === s.w1 ? `${Math.round(s.w0 * R.scale)} W` : `${Math.round(s.w0 * R.scale)} → ${Math.round(s.w1 * R.scale)} W`;
         showOv(s.name + (s.rep ? ` ${s.rep}/${s.of}` : ''), val, [s.cad ? `Kadenz ${s.cad}` : '', s.note].filter(Boolean).join(' · '));

@@ -27,7 +27,7 @@
   }
   ST.render = () => {
     const S = W.S;
-    $('sFtp').value = S.ftp; $('sHrMax').value = S.hrMax; $('sHrRest').value = S.hrRest; $('sWeight').value = S.weight;
+    $('sFtp').value = S.ftp; $('sHrMax').value = S.hrMax; $('sHrRest').value = S.hrRest; $('sWeight').value = S.weight; $('sWp').value = S.wp;
     $('sWkg').textContent = `${W.dec(S.ftp / S.weight, 2)} W/kg an der Schwelle`;
     renderZones(); renderMetrics();
     $('sGw').value = S.graphWindow;
@@ -39,7 +39,7 @@
   const num = (id, k, lo, hi) => $(id).addEventListener('change', e => { const v = +e.target.value; if (v >= lo && v <= hi) { W.S[k] = v; save(); ST.render(); W.onSettings?.(); } else { e.target.value = W.S[k]; W.toast(`Bitte einen Wert zwischen ${lo} und ${hi} eingeben`); } });
   let resetArm = false;
   ST.init = () => {
-    num('sFtp', 'ftp', 50, 600); num('sHrMax', 'hrMax', 120, 230); num('sHrRest', 'hrRest', 30, 100); num('sWeight', 'weight', 30, 200);
+    num('sFtp', 'ftp', 50, 600); num('sHrMax', 'hrMax', 120, 230); num('sHrRest', 'hrRest', 30, 100); num('sWeight', 'weight', 30, 200); num('sWp', 'wp', 5, 40);
     $('zrows').addEventListener('input', e => {
       const t = e.target;
       if (t.dataset.zc != null) { W.S.zoneColors[+t.dataset.zc] = t.value; save(); W.onSettings?.(); }
