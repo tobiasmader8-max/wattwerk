@@ -348,3 +348,20 @@ footer p{margin:0 0 8px;max-width:80ch}
 .big3,.now,.gcard,.mstrip,.ctl{-webkit-user-select:none;user-select:none}
 .steps button{white-space:normal;text-align:center;min-height:40px;padding:8px 14px;background:var(--panel);box-shadow:var(--shadow)}
 @media(max-width:560px){.big3 b{font-size:clamp(20px,5.8vw,30px)}}
+
+/* Seitenleiste ausblenden */
+.bhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bhead #sideT{width:32px;min-height:32px;margin-bottom:8px}
+.side{transition:transform .32s var(--ease),opacity .32s var(--ease),visibility 0s linear 0s}
+body.side-off .side{transform:translateX(calc(-100% - 24px));opacity:0;visibility:hidden;transition:transform .32s var(--ease),opacity .32s var(--ease),visibility 0s linear .32s}
+body.side-off{padding-left:72px}
+body.side-off .road{left:0}
+body.side-off .toast{left:50%}
+.sideo{display:none;position:fixed;z-index:30;top:12px;left:12px;align-items:center;gap:6px;min-height:44px;padding:0 14px 0 12px;border-radius:999px;color:var(--ink)}
+.sideo:hover{background:var(--glass-thick)}
+.sideo .dot{display:block}
+@media(min-width:701px){body.side-off .sideo{display:inline-flex}}
+@media(max-width:700px){.bhead{display:block}.bhead #sideT{display:none}body.side-off{padding-left:0}body.side-off .side{transform:none;opacity:1;visibility:visible}}
+body.focus .sideo{display:none!important}
+.sideo .dot.on{background:var(--ok);opacity:1}.sideo .dot.busy{background:#ffcc00;opacity:1}
+.big3>div{container-type:inline-size}.big3 b{font-size:min(clamp(30px,7.5vw,96px),27cqi)}
