@@ -20,3 +20,5 @@ Mit GitHub Pages (Settings → Pages → Branch `main`, Ordner `/`) läuft sie u
 - Pulsgurte mit Standard-Herzfrequenz-Profil
 
 Design-Feinschliff mit unslop von Damir Sokolovsky ([@heydamir](https://x.com/heydamir)).
+
+Das Apple-Liquid-Glass-Design (Seitenleiste, Tab-Leiste, Steuerleiste) folgt dem Skill apple-liquid-glass von Xenit (Mehmet), MIT-Lizenz; js/refraction.js stammt daraus.
